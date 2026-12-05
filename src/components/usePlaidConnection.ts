@@ -1,9 +1,10 @@
 import { useAction, useQuery } from "convex/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { connectionStatus } from "../domain/bank-connection";
 import { openPlaid } from "../lib/plaid-link";
+import { useNotice } from "./Notice";
 import type { Run } from "./view-types";
 
 type ConnectionFlow =
@@ -20,6 +21,7 @@ export function usePlaidConnection(
 	const sync = useAction(api.bank.sync);
 	const [flow, setFlow] = useState<ConnectionFlow>({ phase: "idle" });
 	const inFlight = useRef(false);
+	const notify = useNotice();
 	const connections = useQuery(
 		api.accounts.connections,
 		flow.phase === "linked" ? {} : "skip",
@@ -99,5 +101,9 @@ export function usePlaidConnection(
 			break;
 		}
 	}
-	return { connect, busy, message };
+	// Each step of the connection replaces the page notice.
+	useEffect(() => {
+		if (message) notify(message);
+	}, [message, notify]);
+	return { connect, busy };
 }

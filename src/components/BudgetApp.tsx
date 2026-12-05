@@ -12,7 +12,7 @@ import {
 	UserRound,
 	X,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { authClient } from "../lib/auth-client";
@@ -22,6 +22,7 @@ import { BudgetReadBoundary } from "./BudgetReadBoundary";
 import { ActionErrorContext, ErrorBanner } from "./ErrorBanner";
 import { FundsView } from "./FundsView";
 import { InviteReview } from "./InviteReview";
+import { NoticeContext } from "./Notice";
 import { OverviewView } from "./OverviewView";
 import { PlanView } from "./PlanView";
 import { ProfileView } from "./ProfileView";
@@ -108,8 +109,10 @@ function BudgetAppContent({ home }: { home: Home }) {
 	const pageName = nav.find(([id]) => id === view)?.[1] ?? "Profile";
 	const noticeContext = `${space._id}:${month}:${view}`;
 	const [notice, updateNotice] = useState({ text: "", context: noticeContext });
-	const setNotice = (text: string) =>
-		updateNotice({ text, context: noticeContext });
+	const setNotice = useCallback(
+		(text: string) => updateNotice({ text, context: noticeContext }),
+		[noticeContext],
+	);
 	useEffect(() => {
 		updateNotice({ text: "", context: noticeContext });
 	}, [noticeContext]);
@@ -122,7 +125,8 @@ function BudgetAppContent({ home }: { home: Home }) {
 		setNotice("");
 		try {
 			await work();
-			setNotice(success);
+			// An empty message keeps a notice that the work posted itself.
+			if (success) setNotice(success);
 			return true;
 		} catch (e) {
 			setError(
@@ -299,70 +303,72 @@ function BudgetAppContent({ home }: { home: Home }) {
 							{notice.text}
 						</div>
 					)}
-					<div aria-busy={busy} onChangeCapture={() => setNotice("")}>
-						{view === "projections" ? (
-							<ProjectionsView
-								key={space._id}
-								spaceId={space._id}
-								active={space.active}
-								run={run}
-								onOpenPlan={(month) => {
-									setMonth(month);
-									setView("budget");
-								}}
-								onOpenAccounts={() => setView("accounts")}
-							/>
-						) : !data ? (
-							<p aria-live="polite">Loading this month…</p>
-						) : view === "overview" ? (
-							<OverviewView
-								key={space._id}
-								run={run}
-								spaceId={space._id}
-								month={month}
-								active={space.active}
-								data={data}
-								onOpenPlan={() => setView("budget")}
-								onOpenTransactions={() => setView("transactions")}
-							/>
-						) : view === "transactions" ? (
-							<TransactionsView
-								key={space._id}
-								{...props}
-								categories={data.categories}
-								onOpenAccounts={() => setView("accounts")}
-							/>
-						) : view === "budget" ? (
-							<>
-								{alerts.budgetNotices}
-								<PlanView
+					<NoticeContext.Provider value={setNotice}>
+						<div aria-busy={busy} onChangeCapture={() => setNotice("")}>
+							{view === "projections" ? (
+								<ProjectionsView
+									key={space._id}
+									spaceId={space._id}
+									active={space.active}
+									run={run}
+									onOpenPlan={(month) => {
+										setMonth(month);
+										setView("budget");
+									}}
+									onOpenAccounts={() => setView("accounts")}
+								/>
+							) : !data ? (
+								<p aria-live="polite">Loading this month…</p>
+							) : view === "overview" ? (
+								<OverviewView
+									key={space._id}
+									run={run}
+									spaceId={space._id}
+									month={month}
+									active={space.active}
+									data={data}
+									onOpenPlan={() => setView("budget")}
+									onOpenTransactions={() => setView("transactions")}
+								/>
+							) : view === "transactions" ? (
+								<TransactionsView
+									key={space._id}
+									{...props}
+									categories={data.categories}
+									onOpenAccounts={() => setView("accounts")}
+								/>
+							) : view === "budget" ? (
+								<>
+									{alerts.budgetNotices}
+									<PlanView
+										key={`${space._id}:${month}`}
+										{...props}
+										data={data}
+										shared={space.type === "shared"}
+									/>
+								</>
+							) : view === "funds" ? (
+								<FundsView
 									key={`${space._id}:${month}`}
 									{...props}
-									data={data}
-									shared={space.type === "shared"}
+									data={data.fundPlan}
 								/>
-							</>
-						) : view === "funds" ? (
-							<FundsView
-								key={`${space._id}:${month}`}
-								{...props}
-								data={data.fundPlan}
-							/>
-						) : view === "profile" ? (
-							<ProfileView
-								profile={home.profile!}
-								email={home.user.email}
-								run={run}
-							/>
-						) : (
-							<AccountsView
-								key={space._id}
-								{...props}
-								home={home}
-								fundedByShared={Boolean(data.fundedBy)}
-							/>
-						)}
-					</div>
+							) : view === "profile" ? (
+								<ProfileView
+									profile={home.profile!}
+									email={home.user.email}
+									run={run}
+								/>
+							) : (
+								<AccountsView
+									key={space._id}
+									{...props}
+									home={home}
+									fundedByShared={Boolean(data.fundedBy)}
+								/>
+							)}
+						</div>
+					</NoticeContext.Provider>
 				</main>
 				{alerts.dialog}
 			</div>

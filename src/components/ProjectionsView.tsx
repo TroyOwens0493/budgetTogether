@@ -132,7 +132,6 @@ export function ProjectionsView({
 				New linked accounts start in Personal. To move one to Shared, open{" "}
 				{accountSettings}.
 			</p>
-			<output>{plaid.message}</output>
 		</section>
 	);
 	return (
@@ -313,7 +312,6 @@ export function ProjectionsView({
 							</div>
 						)}
 					</div>
-					{hasHoldings && <output>{plaid.message}</output>}
 					<p>
 						Use {accountSettings} to move an account to Shared, sync, reconnect,
 						or disconnect it.

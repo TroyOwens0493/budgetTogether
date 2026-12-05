@@ -19,7 +19,7 @@ Open **Projections** and scroll to **Investment accounts**. This is where you ma
 4. Select **Edit forecast** next to a holding to change its forecast assumptions.
 5. Clear the checkbox next to an account name to leave that whole account out of the forecast.
 
-To move a linked account to your shared budget, open **Accounts & sharing** in **Personal**. Select **Options** next to the account, choose **Shared** in **Destination budget**, and select **Save**. Use **Accounts & sharing** to **Sync** or **Reconnect** a connection.
+To move a linked account to your shared budget, open **Accounts & sharing** in **Personal**. Select **Options** next to the account, choose **Shared** under **Budget**, and select **Save**. Use **Accounts & sharing** to **Sync** or **Reconnect** a connection.
 
 ## Add a manual investment
 

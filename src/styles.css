@@ -1495,26 +1495,125 @@ dialog::backdrop {
 }
 .budget-account-card {
 	display: flex;
-	flex-direction: column;
 	align-items: flex-start;
-	gap: 20px;
+	justify-content: space-between;
+	gap: 12px;
 	min-width: 0;
-	padding: 20px;
+	padding: 18px 20px;
 	border: 1px solid var(--border);
 	border-radius: 10px;
 	overflow-wrap: anywhere;
 }
+.budget-account-card > div {
+	min-width: 0;
+}
 .account-options-button {
-	margin-top: auto;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 6px;
+}
+.accounts-note {
+	margin: -8px 0 20px;
+}
+.budget-account-card .account-budget {
+	display: table;
+	margin-top: 6px;
+	padding: 3px 7px;
+	border-radius: 4px;
+	font-size: 10px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.account-budget.personal {
+	color: var(--muted);
+	background: #f0f3eb;
+}
+.account-budget.shared {
+	color: #fff;
+	background: var(--green);
 }
 .options-button {
 	min-height: 32px;
 	padding: 5px 10px;
 	font-size: 12px;
 }
-.account-options-move {
-	margin-top: 24px;
-	border-top: 1px solid var(--border);
+.account-details {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 12px 20px;
+	margin: 0 0 22px;
+	padding: 14px 16px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: #f6f7f3;
+}
+.account-details > div {
+	display: block;
+	padding: 0;
+	border: 0;
+}
+.account-details dt {
+	color: var(--muted);
+	font-size: 12px;
+}
+.account-details dd {
+	margin: 2px 0 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.account-options-budget legend {
+	padding: 0;
+	margin-bottom: 8px;
+	font-size: 13px;
+	font-weight: 550;
+}
+.budget-choice {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: #f1f4ed;
+}
+.budget-choice label {
+	position: relative;
+	margin: 0;
+}
+.budget-choice input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+.budget-choice span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 40px;
+	border-radius: 7px;
+	color: var(--muted);
+}
+.budget-choice input:checked + span {
+	background: white;
+	color: var(--green);
+	box-shadow: 0 1px 4px #20352820;
+}
+.budget-choice input:focus-visible + span {
+	outline: 3px solid #789759;
+	outline-offset: 2px;
+}
+.account-options-budget .muted {
+	margin: 10px 0 0;
+}
+.modal-actions {
+	justify-content: flex-end;
+	margin: 28px 0 0;
 }
 
 .learn-shell {

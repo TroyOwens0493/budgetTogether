@@ -12,22 +12,22 @@ Open **Accounts & sharing** in the menu.
 ![The bank connection button above three account cards, with two numbered highlights.](/learn/bank-accounts/accounts.png "Accounts & sharing")
 
 1. Select **Connect a bank**. In the window that opens, find your bank, sign in, and follow the steps to choose which accounts to connect.
-2. Under **Accounts in this budget**, select **Options** on an account to change its name or move it.
+2. Under **Your accounts**, select **Options** on an account to change its name or move it.
 
-You can import transactions from checking, savings, and credit card accounts. New accounts start in your private budget, even if you connect while viewing **Shared**. Select **Personal** to see them if you have a shared budget.
+You can import transactions from checking, savings, and credit card accounts. New accounts start in your private budget, even if you connect while viewing **Shared**. **Your accounts** shows the accounts from all your budgets, so you can see them from **Personal** or **Shared**. Each account shows **In Personal** or **In Shared** to tell you which budget it belongs to.
 
 If the app flags a possible duplicate, select **Review accounts** under **Your bank connections** or use the review window if it is already open. Choose **Same account — keep the existing connection** or **Different account — import this account** for each match. Select **Confirm accounts** to finish the review and allow imports to start.
 
 ## Move or rename an account
 
-Select the budget that has the account, then open **Accounts & sharing**. An account marked **Current assignment** belongs to the selected budget. **Historical records** shows where older transactions are available. Only the person who connected an account can move it.
+Open **Accounts & sharing**. **In Personal** or **In Shared** on an account shows the budget it belongs to now. **Earlier records in** shows a budget that has older transactions from an account that is no longer in it. Only the person who connected an account can move it.
 
-Select **Options** on the account you want to change.
+Select **Options** on the account you want to change. The top of the window shows the bank, the account type, and the last digits of the account number, so you can find the right account even after you rename it.
 
-![Account options showing the account name, destination budget, and Save button.](/learn/bank-accounts/account-options.png "Moving a checking account back to the private budget")
+![Account options showing the bank, account type, and last digits, then the account name, the Personal and Shared budget choice, and the Save button.](/learn/bank-accounts/account-options.png "Moving a checking account back to the private budget")
 
 1. Edit **Account name** to rename the account.
-2. To move it, pick the **Destination budget**. Choose **Shared · shared** for your shared budget or **My budget · private** for your private budget. Choose **Current budget** to keep it where it is.
+2. To move it, choose **Personal** or **Shared** under **Budget**. When the window opens, the selected choice is the budget the account is in now.
 3. Select **Save**.
 
 > [!NOTE]

@@ -80,6 +80,7 @@ const handlers = new Map<string, unknown>([
 	["budgets:continueCategoryReplacement", budgets.continueCategoryReplacement],
 	["budgets:saveTransaction", budgets.saveTransaction],
 	["accounts:list", accounts.list],
+	["accounts:everywhere", accounts.everywhere],
 	["accounts:connections", accounts.connections],
 	["projections:list", projections.list],
 	["projections:saveSettings", projections.saveSettings],

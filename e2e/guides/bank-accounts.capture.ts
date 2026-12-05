@@ -19,7 +19,7 @@ test("capture account assignments and bank connection states", async ({
 }) => {
 	await page.route("**/__fixture/invoke", async (route) => {
 		const { name } = route.request().postDataJSON();
-		if (name !== "accounts:connections" && name !== "accounts:list") {
+		if (name !== "accounts:connections" && name !== "accounts:everywhere") {
 			await route.continue();
 			return;
 		}
@@ -28,7 +28,7 @@ test("capture account assignments and bank connection states", async ({
 		// timestamps and simulate one paused import in the browser response.
 		const response = await route.fetch();
 		const { value } = await response.json();
-		if (name === "accounts:list") {
+		if (name === "accounts:everywhere") {
 			const checking = value.find(
 				(account: { type: string }) => account.type === "checking",
 			);
@@ -70,13 +70,13 @@ test("capture account assignments and bank connection states", async ({
 		.click();
 	const connect = page.getByRole("button", { name: "Connect a bank" });
 	const accountPanel = page.locator("section").filter({
-		has: page.getByRole("heading", { name: "Accounts in this budget" }),
+		has: page.getByRole("heading", { name: "Your accounts" }),
 	});
 	const checking = accountPanel.locator("article").filter({
 		has: page.getByText("Checking", { exact: true }),
 	});
 	const options = checking.getByRole("button", { name: "Options" });
-	await expect(checking).toContainText("1234 · Current assignment");
+	await expect(checking).toContainText("In Shared");
 	await expect(connect).toBeEnabled();
 	const panel = await accountPanel.boundingBox();
 	const action = await connect.boundingBox();
@@ -96,8 +96,8 @@ test("capture account assignments and bank connection states", async ({
 
 	await options.click();
 	const move = page.getByRole("dialog", { name: "Account options" });
-	const destination = move.getByLabel("Destination budget");
-	await destination.selectOption({ label: "My budget · private" });
+	const destination = move.getByRole("group", { name: "Budget" });
+	await destination.getByRole("radio", { name: "Personal" }).check();
 	const save = move.getByRole("button", { name: "Save", exact: true });
 	await expect(save).toBeEnabled();
 	await shoot(page, `${slug}/account-options`, {

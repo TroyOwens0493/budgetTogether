@@ -1,10 +1,11 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { connectionStatus } from "../domain/bank-connection";
-import { AccountOptions } from "./AccountOptions";
+import { AccountOptions, budgetLabel } from "./AccountOptions";
 import { ContributionsView } from "./ContributionsView";
 import { SharingInvites } from "./SharingInvites";
 import { ConfirmModal, Modal } from "./ui";
@@ -21,7 +22,7 @@ export function AccountsView({
 	home: FunctionReturnType<typeof api.budgets.home>;
 	fundedByShared: boolean;
 }) {
-	const accounts = useQuery(api.accounts.list, { spaceId });
+	const everywhere = useQuery(api.accounts.everywhere, {});
 	const connections = useQuery(api.accounts.connections, {});
 	const sync = useAction(api.bank.sync);
 	const disconnect = useAction(api.bank.disconnect);
@@ -36,7 +37,16 @@ export function AccountsView({
 		null,
 	);
 	const space = home.spaces.find((x) => x._id === spaceId)!;
-	const selectedAccount = accounts?.find((a) => a._id === editingAccount);
+	// The selected budget's accounts come first, then the other budget's.
+	const accounts = everywhere && [
+		...everywhere.filter((a) => a.budgetId === spaceId),
+		...everywhere.filter((a) => a.budgetId !== spaceId),
+	];
+	const budgetOf = (a: { budgetId: Id<"spaces"> }) =>
+		budgetLabel(home.spaces.find((x) => x._id === a.budgetId));
+	const selectedAccount = accounts?.find(
+		(a) => a.active && a._id === editingAccount,
+	);
 	const hasSharedBudget = home.spaces.some(
 		(x) => x.type === "shared" && x.active,
 	);
@@ -62,28 +72,39 @@ export function AccountsView({
 					</button>
 				</div>
 			</div>
-			<output>{plaid.message}</output>
 			<section className="panel">
-				<h2>Accounts in this budget</h2>
+				<h2>Your accounts</h2>
+				<p className="muted accounts-note">
+					Accounts from all your budgets. Each one shows the budget it belongs
+					to.
+				</p>
 				<div className="accounts-grid">
 					{accounts?.map((a) => (
-						<article className="budget-account-card" key={a._id}>
+						<article
+							className="budget-account-card"
+							key={`${a.budgetId}:${a._id}`}
+						>
 							<div>
 								<strong>{a.name}</strong>
-								<small>
-									{a.type} · {a.mask} ·{" "}
-									{a.active ? "Current assignment" : "Historical records"}
+								<small
+									className={`account-budget ${budgetOf(a).toLowerCase()}`}
+								>
+									{a.active ? "In" : "Earlier records in"} {budgetOf(a)}
 								</small>
 							</div>
-							<button
-								type="button"
-								className="secondary options-button account-options-button"
-								disabled={!active || !a.active}
-								aria-haspopup="dialog"
-								onClick={() => setEditingAccount(a._id)}
-							>
-								Options <span aria-hidden="true">↗</span>
-							</button>
+							{a.active && (
+								<button
+									type="button"
+									className="secondary options-button account-options-button"
+									disabled={!active}
+									aria-label={`Options for ${a.name}`}
+									aria-haspopup="dialog"
+									onClick={() => setEditingAccount(a._id)}
+								>
+									<SlidersHorizontal size={14} aria-hidden="true" />
+									Options
+								</button>
+							)}
 						</article>
 					))}
 				</div>
@@ -191,9 +212,7 @@ export function AccountsView({
 				<AccountOptions
 					key={selectedAccount._id}
 					account={selectedAccount}
-					destinations={home.spaces.filter(
-						(x) => x.active && x._id !== spaceId,
-					)}
+					budgets={home.spaces.filter((x) => x.active)}
 					run={run}
 					close={() => setEditingAccount(null)}
 				/>
